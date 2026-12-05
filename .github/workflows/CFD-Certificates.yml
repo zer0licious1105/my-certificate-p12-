@@ -1,0 +1,60 @@
+name: Build CFD Certificates
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Generate CFD Public Certificates & ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          # 1. Create output directory
+          New-Item -Path "dist" -ItemType Directory -Force | Out-Null
+
+          # 2. Generate temporary certificate in memory (CN=CFD Security Inc)
+          $cert = New-SelfSignedCertificate `
+              -Subject "CN=CFD Security Inc, O=CFD Security Inc" `
+              -CertStoreLocation "Cert:\CurrentUser\My" `
+              -KeyLength 2048 `
+              -NotAfter (Get-Date).AddYears(1)
+
+          # 3. Export public-only .cer (no private key)
+          $pubBytes = $cert.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert)
+          [System.IO.File]::WriteAllBytes("dist\CFD_Security_Inc_PublicOnly.cer", $pubBytes)
+
+          # 4. Pack public-only certificate into .p12 with empty password and NO private key
+          $pubCert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2(,$pubBytes)
+          $col = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2Collection
+          $col.Add($pubCert) | Out-Null
+          [System.IO.File]::WriteAllBytes("dist\CFD_Security_Inc_PublicOnly.p12", $col.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Pkcs12, ""))
+
+          # 5. Remove temporary key from certificate store immediately
+          Remove-Item -Path $cert.PSPath
+
+          # 6. Copy README.md if present in repository root
+          if (Test-Path "README.md") {
+              Copy-Item "README.md" "dist\README.md" -Force
+          }
+
+          # 7. Compress into "CFD Certificates.zip"
+          Compress-Archive -Path "dist\*" -DestinationPath "CFD Certificates.zip" -Force
+
+          # 8. Verify HasPrivateKey is False
+          $verify = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2("dist\CFD_Security_Inc_PublicOnly.p12", "")
+          Write-Host "Build Complete | HasPrivateKey:" $verify.HasPrivateKey
+
+      - name: Upload CFD Certificates.zip Artifact
+        uses: actions/upload-artifact@v5
+        with:
+          name: CFD-Certificates
+          path: CFD Certificates.zip
