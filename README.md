@@ -1,43 +1,29 @@
-# CFC Security Inc (PH) & CFD Security Inc — Certificates & Profiles
+# CFD Security Inc
 
-Official repository for **CFC Security Inc (Philippines)** and **CFD Security Inc** configuration profiles and public certificate bundles.
+Public certificate release for **CFD Security Inc**.
 
 ---
 
 ## 📦 Included Files
 
-| File Name | Type | Status | Private Key | Password | Description |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `CFC_Security_PH_VERIFIED.mobileconfig` | Apple Configuration Profile | **Signed & Verified** (`cfcsecurity.duckdns.org`) | None | None | Verified iOS/iPadOS profile with green Apple verification checkmark. |
-| `CFC_Security_PH.p12` | PKCS#12 Certificate | Self-Signed (`C=PH`) | Included (Owner Only) | *(Empty)* | Local identity & signing certificate for CFC Security Inc (Philippines). |
-| `CFD_Security_Inc_PublicOnly.p12` | PKCS#12 Certificate | Self-Signed (Public Only) | **Stripped (`False`)** | *(Empty)* | Safe-to-share public `.p12` container for testing and inspection. |
-| `CFD_Security_Inc_PublicOnly.cer` | X.509 Public Certificate | Self-Signed (Public Only) | None | None | Standalone public certificate for **CFD Security Inc**. |
+| File Name | Format | Private Key | Password | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `CFD_Security_Inc_PublicOnly.p12` | PKCS#12 (`.p12`) | **None (`False`)** | *(Empty)* | Unsigned / Unverified (Public Key Only) |
+| `CFD_Security_Inc_PublicOnly.cer` | X.509 Certificate (`.cer`) | **None (`False`)** | None | Unsigned / Unverified (Public Key Only) |
 
 ---
 
-## 📲 How to Install `.mobileconfig` on iOS / iPadOS
+## 🔍 Certificate Details
 
-1. Open **Safari** on your iPhone or iPad and download **`CFC_Security_PH_VERIFIED.mobileconfig`**.
-2. Tap **Allow** when prompted to download the configuration profile.
-3. Open **Settings → General → VPN & Device Management**.
-4. Under *Downloaded Profile*, tap **CFC Security Inc (PH)**.
-5. Confirm the green **Verified** checkmark (`Signed by cfcsecurity.duckdns.org`), tap **Install** in the top-right corner, and enter your device passcode.
-
-> **Optional (For Local HTTPS / Root CA Trust):**  
-> If you are connecting to local HTTPS services signed by this Root CA, go to **Settings → General → About → Certificate Trust Settings** and toggle **ON** full trust for **CFC Security Inc (PH)**.
+* **Common Name (CN):** `CFD Security Inc`
+* **Organization (O):** `CFD Security Inc`
+* **Signature Status:** Self-Signed (Unsigned / Unverified)
+* **Private Key:** Stripped (`HasPrivateKey: False` — safe for public distribution)
+* **Validity:** 1 Year (December 2026 – December 2027)
 
 ---
 
-## ⚠️ Important Notes on iOS Sideloading
+## ⚠️ Important Notes
 
-* **Public `.p12` files cannot sideload `.ipa` apps on non-jailbroken iOS devices.** Apple requires both an Apple-issued `.p12` certificate and a device-specific `.mobileprovision` signed by Apple's root key.
-* To sideload `.ipa` files onto a standard iPhone or iPad using a free Apple ID, use tools such as **Sideloadly**, **AltStore**, or **SideStore**.
-* `CFD_Security_Inc_PublicOnly.p12` has its private key intentionally stripped (`HasPrivateKey: False`) so it can be shared publicly without security risks.
-
----
-
-## 🛡️ Security & Verification
-
-* **Verified Domain:** `cfcsecurity.duckdns.org` (Issued via Let's Encrypt)
-* **Organization:** CFC Security Inc — Cainta, Rizal, Philippines (`C=PH`)
-* **Checksum / Integrity:** Never trust modified `.mobileconfig` files that fail signature verification on iOS.
+* **Safe to Share:** Both files contain **only the public certificate** (`HasPrivateKey: False`), making them safe to upload and share publicly for testing or inspection.
+* **iOS Sideloading:** Stock (non-jailbroken) iOS/iPadOS devices require an Apple-issued `.p12` and `.mobileprovision` cryptographically signed by Apple's root key. Public-only certificates cannot sign or sideload `.ipa` apps onto standard iOS devices.
