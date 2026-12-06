@@ -1,29 +1,32 @@
-# CFD Security Inc
+name: Build CFH Terminal IPA
 
-Public certificate release for **CFD Security Inc**.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
----
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
 
-## 📦 Included Files
+      - name: Build IPA
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p build/Payload/CFHTerminal.app
+          swiftc Sources/CFHTerminalApp.swift \
+            -parse-as-library \
+            -swift-version 5 \
+            -sdk "$SDK" \
+            -target arm64-apple-ios16.0 \
+            -O \
+            -o build/Payload/CFHTerminal.app/CFHTerminal
+          cp Sources/Info.plist build/Payload/CFHTerminal.app/Info.plist
+          cd build && zip -r ../CFHTerminal.ipa Payload
 
-| File Name | Format | Private Key | Password | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| `CFD_Security_Inc_PublicOnly.p12` | PKCS#12 (`.p12`) | **None (`False`)** | *(Empty)* | Unsigned / Unverified (Public Key Only) |
-| `CFD_Security_Inc_PublicOnly.cer` | X.509 Certificate (`.cer`) | **None (`False`)** | None | Unsigned / Unverified (Public Key Only) |
-
----
-
-## 🔍 Certificate Details
-
-* **Common Name (CN):** `CFD Security Inc`
-* **Organization (O):** `CFD Security Inc`
-* **Signature Status:** Self-Signed (Unsigned / Unverified)
-* **Private Key:** Stripped (`HasPrivateKey: False` — safe for public distribution)
-* **Validity:** 1 Year (December 2026 – December 2027)
-
----
-
-## ⚠️ Important Notes
-
-* **Safe to Share:** Both files contain **only the public certificate** (`HasPrivateKey: False`), making them safe to upload and share publicly for testing or inspection.
-* **iOS Sideloading:** Stock (non-jailbroken) iOS/iPadOS devices require an Apple-issued `.p12` and `.mobileprovision` cryptographically signed by Apple's root key. Public-only certificates cannot sign or sideload `.ipa` apps onto standard iOS devices.
+      - name: Upload CFHTerminal.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CFHTerminal-IPA
+          path: CFHTerminal.ipa
