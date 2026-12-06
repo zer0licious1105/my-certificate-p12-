@@ -25,7 +25,8 @@ jobs:
           cp Sources/Info.plist build/Payload/CFHTerminal.app/Info.plist
           cd build && zip -r ../CFHTerminal.ipa Payload
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload CFHTerminal.ipa Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: CFHTerminal-IPA
           path: CFHTerminal.ipa
