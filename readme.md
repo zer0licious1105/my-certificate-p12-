@@ -1,0 +1,1 @@
+- **`CFHTerminal.ipa`:** `https://nightly.link`
